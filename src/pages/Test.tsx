@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { problems, topicOf, type Problem } from '../data'
+import { deckOf, topicOf, type Problem } from '../data'
 import { Blanks } from '../components/Blanks'
 import { CodeView } from '../components/Code'
 import { Choice, Diff, Order, Toon, patternOptions, timeOptions } from '../components/bits'
@@ -9,7 +9,7 @@ import { go, tone } from '../lib/ui'
 /** Forgotten and new questions come up more often than remembered ones. */
 export function useRandom() {
   const p = useProgress()
-  return (not?: number) => { const bag = problems.filter(q => q.id !== not).flatMap(q => Array(statusOf(p, q.id) === 'revise' ? 4 : statusOf(p, q.id) === 'new' ? 2 : 1).fill(q) as Problem[]); return bag[Math.floor(Math.random() * bag.length)] }
+  return (not?: number) => { const bag = deckOf(not ?? 0).filter(q => q.id !== not).flatMap(q => Array(statusOf(p, q.id) === 'revise' ? 4 : statusOf(p, q.id) === 'new' ? 2 : 1).fill(q) as Problem[]); return bag[Math.floor(Math.random() * bag.length)] }
 }
 
 const asks = ['Which pattern is used?', 'What is the main idea?', 'What are the algorithm steps?', 'Can you reconstruct the code?', 'What is the complexity?']

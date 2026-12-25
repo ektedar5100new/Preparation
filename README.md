@@ -1,6 +1,6 @@
 # Interview Hacks
 
-75 questions, 75 C++17 solutions, one visual memory system. Created by Ektedar Ahmad.
+75 questions, 75 C++17 solutions, 21 sorting algorithms, one visual memory system. Created by Ektedar Ahmad.
 
 React, TypeScript, Vite, Tailwind CSS, Framer Motion, React Flow, SVG, Firebase (optional).
 
@@ -34,6 +34,10 @@ Guests keep their progress in the browser. After sign-in, both copies are merged
 | `src/data/p*.ts` | The 75 questions: phrase, steps, C++ code, complexity, interview answer, quiz, tests |
 | `src/data/topics.ts` | The 17 patterns |
 | `src/viz/t*.ts` | One algorithm trace per question, which the animation plays |
+| `src/viz/track.ts` | Follows each item between frames, so swaps are drawn as real movement |
+| `src/sort/algos.ts` | The 21 sorting algorithms, and which numbers each one accepts |
+| `src/viz/sorts.ts` | The sorting animations. They also run on numbers the visitor types |
+| `src/sort/race.ts` | The sorting race |
 | `src/components/toons.ts` | One cartoon per question |
 | `src/sql/questions.ts` | 44 SQL questions with solutions, and 16 theory questions |
 | `src/sql/db.ts` | The sample company database, in two versions |
@@ -45,9 +49,9 @@ In the code, `«...»` marks an expression that Level 2 hides, and `//~a| text` 
 ## Checks
 
 ```sh
-npm run check:cpp          # compiles all 75 solutions with g++ (C++17, sanitizers on) and runs their tests
+npm run check:cpp          # compiles all 75 solutions and the 21 sorts with g++ (C++17, sanitizers on) and runs their tests
 npm run check:sql          # runs every SQL answer on SQLite; add `-- mysql -uroot -p...` to run them on MySQL 8 too
-npm run check:animations   # every animation must end on the answer stated in its question
+npm run check:animations   # every animation must end on the answer stated in its question, and every sort must survive random input
 ```
 
 The app also refuses to start unless there are exactly 75 unique questions.

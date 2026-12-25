@@ -1,6 +1,6 @@
 import { MotionConfig } from 'framer-motion'
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
-import { bySlug, problems, topicOf } from './data'
+import { bySlug, isSort, problems, sorts, topicOf } from './data'
 import { readLocal, useSync, writeLocal } from './lib/store'
 import { startSync, type Account, type Auth } from './lib/sync'
 import { go, matches, typing, useHash } from './lib/ui'
@@ -13,14 +13,15 @@ import ProblemPage from './pages/ProblemPage'
 import ProgressPage from './pages/Progress'
 import Test, { useRandom } from './pages/Test'
 import Trainer from './pages/Trainer'
+import { SortHome } from './sort/pages'
 import { SqlHome, SqlPage, sqlMatches } from './sql/pages'
 import { sqlBySlug, sqlQuestions } from './sql/questions'
 const MapPage = lazy(() => import('./pages/MapPage'))
 
-const nav: [string, string][] = [['home', 'Home'], ['map', 'Memory Map'], ['questions', 'All 75 Questions'], ['revise', 'Quick Revision'], ['test', 'Test My Memory'], ['trainer', 'Code Trainer'], ['sql', 'SQL'], ['progress', 'My Progress'], ['about', 'About']]
+const nav: [string, string][] = [['home', 'Home'], ['map', 'Memory Map'], ['questions', 'All 75 Questions'], ['revise', 'Quick Revision'], ['test', 'Test My Memory'], ['trainer', 'Code Trainer'], ['sorting', 'Sorting'], ['sql', 'SQL'], ['progress', 'My Progress'], ['about', 'About']]
 
 function Search() {
-  const [q, set] = useState(''), [at, setAt] = useState(0), box = useRef<HTMLInputElement>(null), hits = q.trim() ? [...problems.filter(p => matches(p, q)).slice(0, 6).map(p => ({ id: p.id, name: p.name, sub: topicOf[p.topic].name, to: `q-${p.slug}` })), ...sqlQuestions.filter(p => sqlMatches(p, q)).slice(0, 5).map(p => ({ id: p.id, name: p.name, sub: 'SQL', to: `sql-${p.slug}` }))].slice(0, 9) : []
+  const [q, set] = useState(''), [at, setAt] = useState(0), box = useRef<HTMLInputElement>(null), hits = q.trim() ? [...problems.filter(p => matches(p, q)).slice(0, 6).map(p => ({ id: p.id, name: p.name, sub: topicOf[p.topic].name, to: `q-${p.slug}` })), ...sorts.filter(p => matches(p, q)).slice(0, 5).map(p => ({ id: p.id, name: p.name, sub: 'Sorting', to: `q-${p.slug}` })), ...sqlQuestions.filter(p => sqlMatches(p, q)).slice(0, 5).map(p => ({ id: p.id, name: p.name, sub: 'SQL', to: `sql-${p.slug}` }))].slice(0, 12) : []
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !typing(e)) { e.preventDefault(); box.current?.focus() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const open = (i: number) => { if (hits[i]) { go(hits[i].to); set(''); box.current?.blur() } }
   return <div className="search"><input id="global-search" ref={box} type="search" placeholder="Search" aria-label="Search all questions by name or pattern" value={q} onChange={e => { set(e.target.value); setAt(0) }} onBlur={() => setTimeout(() => set(''), 180)}
@@ -42,8 +43,8 @@ export default function App() {
   const dash = h.indexOf('-'), kind = dash < 0 ? h : h.slice(0, dash), q = bySlug[dash < 0 ? '' : h.slice(dash + 1)]
   const spare = useMemo(() => rnd(), [h]), sq = sqlBySlug[dash < 0 ? '' : h.slice(dash + 1)]
   const page = kind === 'map' ? <Suspense fallback={<p className="wrap page">Opening the map</p>}><MapPage /></Suspense> : kind === 'questions' ? <AllQuestions /> : kind === 'q' && q ? <ProblemPage q={q} /> : kind === 'revise' ? <Revise />
-    : kind === 'cards' ? <Cards today={h === 'cards-today'} key={h} /> : kind === 'test' ? <Test q={q ?? spare} key={(q ?? spare).id} /> : kind === 'trainer' ? <Trainer q={q ?? problems[30]} /> : (kind === 'sql' || kind === 'sqltest') ? sq ? <SqlPage q={sq} test={kind === 'sqltest'} key={h} /> : <SqlHome /> : kind === 'interview' ? <Interview /> : kind === 'progress' ? <ProgressPage /> : kind === 'about' ? <About /> : <Home />
-  const cur = kind === 'sqltest' ? 'sql' : kind === 'q' ? 'questions' : kind === 'cards' ? 'revise' : kind === 'interview' ? 'test' : nav.some(n => n[0] === kind) ? kind : 'home'
+    : kind === 'cards' ? <Cards today={h === 'cards-today'} key={h} /> : kind === 'test' ? <Test q={q ?? spare} key={(q ?? spare).id} /> : kind === 'trainer' ? <Trainer q={q ?? problems[30]} /> : (kind === 'sql' || kind === 'sqltest') ? sq ? <SqlPage q={sq} test={kind === 'sqltest'} key={h} /> : <SqlHome /> : kind === 'sorting' ? <SortHome /> : kind === 'interview' ? <Interview /> : kind === 'progress' ? <ProgressPage /> : kind === 'about' ? <About /> : <Home />
+  const cur = kind === 'sqltest' ? 'sql' : kind === 'q' ? q && isSort(q.id) ? 'sorting' : 'questions' : kind === 'cards' ? 'revise' : kind === 'interview' ? 'test' : nav.some(n => n[0] === kind) ? kind : 'home'
   useEffect(() => { document.title = (kind === 'q' && q) || sq ? `${(sq ?? q).name} | Interview Hacks` : 'Interview Hacks' }, [h])
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
@@ -53,6 +54,6 @@ export default function App() {
       <Search /><button className="theme" onClick={flip} aria-label={theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'}><svg viewBox="0 0 24 24" aria-hidden="true">{theme === 'dark' ? <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" /></> : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />}</svg></button>
       {auth && (me ? <button onClick={() => auth.signOut()} title={me.name}>Sign out</button> : <button onClick={() => auth.signIn().catch(() => { })}>Sign in</button>)}</header>
     <main id="main" tabIndex={-1}>{page}</main>
-    <footer><div className="wrap"><div><b>INTERVIEW HACKS</b><p>75 questions. 75 C++ solutions. SQL included. Visualize the logic. Remember the code. Crack the interview.</p></div><div><p>Designed and Created by Ektedar Ahmad.</p><p className="small">{sync}</p></div></div></footer>
+    <footer><div className="wrap"><div><b>INTERVIEW HACKS</b><p>75 questions. 75 C++ solutions. 21 sorting algorithms. SQL included. Visualize the logic. Remember the code. Crack the interview.</p></div><div><p>Designed and Created by Ektedar Ahmad.</p><p className="small">{sync}</p></div></div></footer>
   </MotionConfig>
 }

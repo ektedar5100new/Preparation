@@ -14,7 +14,7 @@ export const tone = (p: Problem) => topicOf[p.topic].color
 export const patterns = (p: Problem) => [topicOf[p.topic].name, ...p.also]
 export const matches = (p: Problem, q: string) => {
   const s = q.trim().toLowerCase()
-  return !s || [p.name, String(p.lc), p.diff, p.phrase, ...patterns(p)].join(' ').toLowerCase().includes(s)
+  return !s || [p.name, p.lc ? String(p.lc) : '', p.diff, p.phrase, ...patterns(p)].join(' ').toLowerCase().includes(s)
 }
 /** Same shuffle for the same seed, so options do not jump while you answer. */
 export function shuffle<T>(xs: T[], seed: number): T[] {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { problems, topicOf, topics, type Problem } from '../data'
+import { families, isSort, problems, sorts, topicOf, topics, type Problem } from '../data'
 import { rate, statusOf, useProgress, type Rating } from '../lib/store'
 import { patterns, shuffle, tone } from '../lib/ui'
 import { toon } from './toons'
@@ -32,14 +32,14 @@ export function Choice({ ask, options, seed, onAnswer }: { ask: string; options:
 }
 
 const others = (right: string, pool: string[], seed: number) => [right, ...shuffle([...new Set(pool)].filter(x => x !== right), seed).slice(0, 3)]
-export const patternOptions = (q: Problem) => others(topicOf[q.topic].name, topics.map(t => t.name).filter(n => !q.also.includes(n)), q.id * 7)
+export const patternOptions = (q: Problem) => others(topicOf[q.topic].name, (isSort(q.id) ? families : topics).map(t => t.name).filter(n => !q.also.includes(n)), q.id * 7)
 const plain = ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)', 'O(1)', 'O(2ⁿ)']
 export const timeOptions = (q: Problem) => others(q.time, q.time.length > 9 ? [...problems.map(p => p.time).filter(t => t.length > 6 && t !== q.time), 'O(n²)'] : plain, q.id * 11)
 
 export function Quiz({ q }: { q: Problem }) {
   return <div className="quiz" key={q.id}>
     <Choice ask={q.quiz[0]} options={q.quiz.slice(1)} seed={q.id} />
-    <Choice ask="Which pattern solves this question?" options={patternOptions(q)} seed={q.id + 100} />
+    <Choice ask={isSort(q.id) ? 'Which family does it belong to?' : 'Which pattern solves this question?'} options={patternOptions(q)} seed={q.id + 100} />
     <Choice ask="What is the time complexity?" options={timeOptions(q)} seed={q.id + 200} />
   </div>
 }
@@ -54,5 +54,5 @@ export function Order({ q, onDone }: { q: Problem; onDone?: (ok: boolean) => voi
 }
 
 export function Pick({ value, onChange, id, label }: { value: number; onChange: (id: number) => void; id: string; label: string }) {
-  return <label className="pick">{label}<select id={id} value={value} onChange={e => onChange(+e.target.value)}>{topics.map(t => <optgroup key={t.id} label={t.name}>{problems.filter(p => p.topic === t.id).map(p => <option key={p.id} value={p.id}>{p.id}. {p.name}</option>)}</optgroup>)}</select></label>
+  return <label className="pick">{label}<select id={id} value={value} onChange={e => onChange(+e.target.value)}>{[...topics, ...families].map(t => <optgroup key={t.id} label={t.name}>{[...problems, ...sorts].filter(p => p.topic === t.id).map(p => <option key={p.id} value={p.id}>{isSort(p.id) ? '' : `${p.id}. `}{p.name}</option>)}</optgroup>)}</select></label>
 }

@@ -12,9 +12,12 @@ export type Panel =
   | { k: 'tree'; v: Record<number, Val>; hl?: HL; tag?: Record<number, Val>; label?: string }
   | { k: 'graph'; n: { t: Val; x: number; y: number }[]; e: Edge[]; hl?: HL; tag?: Record<number, Val>; label?: string }
   | { k: 'grid'; v: Val[][]; hl?: HL; row?: Val[]; col?: Val[]; label?: string }
-  | { k: 'bars'; v: number[]; hl?: HL; ptr?: Ptr; water?: [number, number, number]; line?: number; label?: string }
+  | { k: 'bars'; v: number[]; hl?: HL; ptr?: Ptr; water?: [number, number, number]; line?: number; label?: string; win?: [number, number]; up?: number[]; cmp?: Cmp[]; tall?: 1 | 2 }
+  | { k: 'boxes'; v: Val[][]; names: Val[]; label?: string; on?: number; tone?: Tone }
   | { k: 'iv'; v: [number, number][]; hl?: HL; at?: number | null; label?: string }
   | { k: 'tiles'; boards: string[][]; label?: string }
+/** Two bars being compared: their places, the words on the badge, and its colour. */
+export type Cmp = [number, number, string, Tone]
 export type Edge = [number, number, { t?: string; dir?: boolean; tone?: Tone }?]
 
 export interface Frame { s: number; c: string; note: string; p: Panel[] }
@@ -39,6 +42,7 @@ export const list = (v: Val[], next: number[], o: O<'list'> | object = {}): Pane
 export const tree = (v: Record<number, Val>, o: O<'tree'> = {}): Panel => ({ k: 'tree', v, ...o })
 export const grid = (v: Val[][], o: O<'grid'> = {}): Panel => ({ k: 'grid', v, ...o })
 export const bars = (v: number[], o: O<'bars'> = {}): Panel => ({ k: 'bars', v, ...o })
+export const boxes = (names: Val[], v: Val[][], o: O<'boxes'> | object = {}): Panel => ({ k: 'boxes', names, v, ...o } as Panel)
 export const iv = (v: [number, number][], o: O<'iv'> = {}): Panel => ({ k: 'iv', v, ...o })
 
 /** Array-backed heap shown as a tree. `before(a, b)` is true when a belongs above b. */

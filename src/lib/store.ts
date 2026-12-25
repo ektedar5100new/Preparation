@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { byTopic, problems, topics } from '../data'
+import { byTopic, problems, sorts, topics } from '../data'
 
 export type Rating = 'easy' | 'partial' | 'forgot'
 /** box 0 = not started or forgotten; boxes 1 to 5 use the intervals below. */
@@ -59,7 +59,7 @@ export function summary(p: Progress) {
   const today = day()
   const remembered = problems.filter(q => statusOf(p, q.id) === 'remembered')
   const revise = problems.filter(q => statusOf(p, q.id) === 'revise')
-  const due = problems.filter(q => p.cards[q.id] && p.cards[q.id].due <= today)
+  const due = [...problems, ...sorts].filter(q => p.cards[q.id] && p.cards[q.id].due <= today)
     .sort((a, b) => rank(p.cards[a.id]) - rank(p.cards[b.id]))
   const mastered = topics.filter(t => byTopic[t.id].every(q => statusOf(p, q.id) === 'remembered'))
   let streak = 0
