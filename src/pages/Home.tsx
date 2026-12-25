@@ -36,7 +36,7 @@ function Machine() {
       <path className="shine" d="M74 128Q96 68 156 48" />
       <path className="ink rim" d="M84 318H316Q326 318 326 330T316 342H84Q74 342 74 330T84 318Z" />
       <path className="ink cap0" d="M150 26Q152 8 200 8T250 26Z" />
-      <rect x="106" y="356" width="188" height="42" rx="8" className="ink plate" /><text x="200" y="378">DSA Memory Machine</text>
+      <rect x="106" y="356" width="188" height="42" rx="8" className="ink plate" /><text x="200" y="378">Interview Hacks</text>
       <motion.g className="crank" role="button" tabIndex={0} aria-label="Turn the handle for a random question" onClick={spin} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spin() } }}>
         <circle cx="140" cy="452" r="36" className="ink dial" /><motion.g animate={{ rotate: turn * 360 }} transition={{ duration: .9, ease: 'easeInOut' }} style={{ transformOrigin: '140px 452px' }}><rect x="112" y="443" width="56" height="18" rx="9" className="ink knob" /><circle cx="160" cy="452" r="4" className="pin" /></motion.g>
       </motion.g>

@@ -44,15 +44,15 @@ export default function App() {
   const page = kind === 'map' ? <Suspense fallback={<p className="wrap page">Opening the map</p>}><MapPage /></Suspense> : kind === 'questions' ? <AllQuestions /> : kind === 'q' && q ? <ProblemPage q={q} /> : kind === 'revise' ? <Revise />
     : kind === 'cards' ? <Cards today={h === 'cards-today'} key={h} /> : kind === 'test' ? <Test q={q ?? spare} key={(q ?? spare).id} /> : kind === 'trainer' ? <Trainer q={q ?? problems[30]} /> : (kind === 'sql' || kind === 'sqltest') ? sq ? <SqlPage q={sq} test={kind === 'sqltest'} key={h} /> : <SqlHome /> : kind === 'interview' ? <Interview /> : kind === 'progress' ? <ProgressPage /> : kind === 'about' ? <About /> : <Home />
   const cur = kind === 'sqltest' ? 'sql' : kind === 'q' ? 'questions' : kind === 'cards' ? 'revise' : kind === 'interview' ? 'test' : nav.some(n => n[0] === kind) ? kind : 'home'
-  useEffect(() => { document.title = (kind === 'q' && q) || sq ? `${(sq ?? q).name} | DSA Memory Machine` : 'DSA Memory Machine' }, [h])
+  useEffect(() => { document.title = (kind === 'q' && q) || sq ? `${(sq ?? q).name} | Interview Hacks` : 'Interview Hacks' }, [h])
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
-    <header className="nav"><a className="logo" href="#home"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M7 26h18l3 12H4Z" /><circle cx="16" cy="15" r="13" /><circle cx="11" cy="19" r="4" className="c1" /><circle cx="20" cy="20" r="4" className="c2" /><circle cx="16" cy="12" r="4" className="c3" /></svg><span>DSA Memory Machine</span></a>
+    <header className="nav"><a className="logo" href="#home"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M7 26h18l3 12H4Z" /><circle cx="16" cy="15" r="13" /><circle cx="11" cy="19" r="4" className="c1" /><circle cx="20" cy="20" r="4" className="c2" /><circle cx="16" cy="12" r="4" className="c3" /></svg><span>Interview Hacks</span></a>
       <button className="burger" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>Menu</button>
       <nav id="menu" className={menu ? 'open' : ''}>{nav.map(([k, l]) => <a key={k} href={`#${k}`} aria-current={cur === k ? 'page' : undefined}>{l}</a>)}</nav>
       <Search /><button className="theme" onClick={flip} aria-label={theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'}><svg viewBox="0 0 24 24" aria-hidden="true">{theme === 'dark' ? <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" /></> : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />}</svg></button>
       {auth && (me ? <button onClick={() => auth.signOut()} title={me.name}>Sign out</button> : <button onClick={() => auth.signIn().catch(() => { })}>Sign in</button>)}</header>
     <main id="main" tabIndex={-1}>{page}</main>
-    <footer><div className="wrap"><div><b>DSA MEMORY MACHINE</b><p>75 questions. 75 C++ solutions. SQL included. Visualize the logic. Remember the code. Crack the interview.</p></div><div><p>Designed and Created by Ektedar Ahmad.</p><p className="small">{sync}</p></div></div></footer>
+    <footer><div className="wrap"><div><b>INTERVIEW HACKS</b><p>75 questions. 75 C++ solutions. SQL included. Visualize the logic. Remember the code. Crack the interview.</p></div><div><p>Designed and Created by Ektedar Ahmad.</p><p className="small">{sync}</p></div></div></footer>
   </MotionConfig>
 }

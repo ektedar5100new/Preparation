@@ -1,4 +1,4 @@
-# DSA Memory Machine
+# Interview Hacks
 
 75 questions, 75 C++17 solutions, one visual memory system. Created by Ektedar Ahmad.
 
