@@ -1,0 +1,35 @@
+{
+  "name": "dsa-memory-machine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "compiler": "node scripts/prepare-compiler.mjs",
+    "postinstall": "node scripts/prepare-compiler.mjs",
+    "check:cpp": "node scripts/check-cpp.mjs",
+    "check:sql": "node scripts/check-sql.mjs",
+    "check:animations": "node scripts/check-viz.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "^13.1.0",
+    "@yowasp/clang": "^22.0.0-git20695-13",
+    "firebase": "^13.5.1",
+    "framer-motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
