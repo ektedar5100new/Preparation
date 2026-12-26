@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { byTopic, problems, sorts, topics } from '../data'
 import { Ring } from '../components/bits'
+import { LearnMeters } from '../learn/pages'
 import { SortMeters } from '../sort/pages'
 import { SqlMeters } from '../sql/pages'
 import { INTERVALS, day, plusDays, resetAll, statusOf, summary, useProgress, useSync } from '../lib/store'
@@ -17,7 +18,7 @@ export default function ProgressPage() {
     <div className="two"><section><h2>Patterns</h2><ul className="meters">{topics.map(t => { const n = byTopic[t.id], k = n.filter(q => statusOf(p, q.id) === 'remembered').length; return <li key={t.id}><span>{t.name}</span><div className={`meter c-${t.color}`}><i style={{ width: `${100 * k / n.length}%` }} /></div><b>{k}/{n.length}</b></li> })}</ul></section>
       <section><h2>Memory strength</h2><p className="small">Each easy answer moves a question to a longer gap. A forgotten one goes back to the start.</p><ul className="meters">{INTERVALS.map((d, i) => <li key={d}><span>{d} day{d > 1 ? 's' : ''}</span><div className="meter c-green"><i style={{ width: `${100 * boxes[i] / 75}%` }} /></div><b>{boxes[i]}</b></li>)}</ul>
         <h2>Last four weeks</h2><div className="days" role="img" aria-label={`${weeks.filter(d => p.days.includes(d)).length} active days in the last 28`}>{weeks.map(d => <i key={d} title={d} className={p.days.includes(d) ? 'on' : ''} />)}</div></section></div>
-    <div className="two"><SortMeters /><SqlMeters /></div>
+    <div className="two"><SortMeters /><SqlMeters /><LearnMeters /></div>
     {next.length > 0 && <section><h2>Coming up</h2><ul className="qlist slim">{next.slice(0, 12).map(q => <li key={q.id}><a href={`#q-${q.slug}`}><b>{q.name}</b><em>{q.phrase}</em><span>{when(p.cards[q.id].due)}</span></a></li>)}</ul></section>}
     <section className="reset">{sure ? <><p>This clears every review and your streak. It cannot be undone.</p><button className="forg" onClick={() => { resetAll(); setSure(false) }}>Clear my progress</button><button onClick={() => setSure(false)}>Keep it</button></> : <button onClick={() => setSure(true)} disabled={!Object.keys(p.cards).length}>Clear my progress</button>}</section></div>
 }

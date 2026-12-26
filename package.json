@@ -11,6 +11,7 @@
     "postinstall": "node scripts/prepare-compiler.mjs",
     "check:cpp": "node scripts/check-cpp.mjs",
     "check:sql": "node scripts/check-sql.mjs",
+    "check:scenes": "node scripts/check-scenes.mjs",
     "check:animations": "node scripts/check-viz.mjs"
   },
   "dependencies": {

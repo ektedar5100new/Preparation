@@ -162,41 +162,39 @@ function View({ p, id, t }: { p: Panel; id: string; t?: Track }) {
   return <figure className={`panel p-${p.k} ${p.k === 'tree' && Object.keys(p.v).length > 6 ? 'huge' : ''}`}>{label && <figcaption>{label}</figcaption>}{body}</figure>
 }
 
-export interface Player { frames: Frame[]; tracks: Track[][]; input?: number[]; i: number; set: (i: number) => void; playing: boolean; play: (b: boolean) => void; replay: () => void; speed: number; setSpeed: (n: number) => void }
+/** What the playback buttons need. Works for any list of frames. */
+export interface Playback<F> { frames: F[]; i: number; set: (i: number) => void; playing: boolean; play: (b: boolean) => void; replay: () => void; speed: number; setSpeed: (n: number) => void }
+export interface Player extends Playback<Frame> { tracks: Track[][]; input?: number[] }
+
+/** Steps through frames, and waits longer on longer notes. Starts over when the frames change. */
+export function usePlayback<F extends { note: string }>(frames: F[], auto: boolean, base = 900, perLetter = 16): Playback<F> {
+  const [i, set] = useState(0), [playing, play] = useState(auto), [speed, setSpeed] = useState(1)
+  const calm = useRef(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => { set(0); play(auto && !calm.current) }, [frames])
+  useEffect(() => {
+    if (!playing) return
+    if (i >= frames.length - 1) { play(false); return }
+    const t = setTimeout(() => set(i + 1), (base + perLetter * frames[i].note.length) / speed)
+    return () => clearTimeout(t)
+  }, [playing, i, speed, frames])
+  return { frames, i: Math.min(i, frames.length - 1), set, playing, play, replay: () => { set(0); play(true) }, speed, setSpeed }
+}
 
 /** `input` replaces the example numbers. Only the sorts can use it. */
 export function usePlayer(id: number, auto = false, input?: number[]): Player {
   const frames = useMemo(() => trace(id, input).frames, [id, input]), tracks = useMemo(() => follow(frames), [frames])
-  const [i, set] = useState(0), [playing, play] = useState(auto), [speed, setSpeed] = useState(1)
-  const calm = useRef(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => { set(0); play((auto || !!input) && !calm.current) }, [id, input])
-  useEffect(() => {
-    if (!playing) return
-    if (i >= frames.length - 1) { play(false); return }
-    const t = setTimeout(() => set(i + 1), (900 + 16 * frames[i].note.length) / speed)
-    return () => clearTimeout(t)
-  }, [playing, i, speed, frames])
-  return { frames, tracks, input, i: Math.min(i, frames.length - 1), set, playing, play, replay: () => { set(0); play(true) }, speed, setSpeed }
+  return { ...usePlayback(frames, auto || !!input), tracks, input }
 }
 
 /** A short party on the last frame. The pieces are placed by index, so nothing here is random. */
-const Confetti = () => <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 6) * 70}ms`, '--r': `${(i * 83) % 360}deg`, '--h': ['#A58BFF', '#6DB8FF', '#6FD9A4', '#FFB057', '#FF8FB5'][i % 5] } as React.CSSProperties} />)}</div>
+export const Confetti = () => <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 6) * 70}ms`, '--r': `${(i * 83) % 360}deg`, '--h': ['#A58BFF', '#6DB8FF', '#6FD9A4', '#FFB057', '#FF8FB5'][i % 5] } as React.CSSProperties} />)}</div>
 
 const Ico = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" className="ico" aria-hidden="true"><path d={d} /></svg>
 
-export function Stage({ q, pl }: { q: Problem; pl: Player }) {
-  const f = pl.frames[pl.i], last = pl.i === pl.frames.length - 1
-  // keep the tallest height seen, so the buttons do not jump between frames
-  const scene = useRef<HTMLDivElement>(null), tall = useRef<{ id: Frame[] | null; h: number }>({ id: null, h: 0 })
-  useLayoutEffect(() => { const el = scene.current; if (!el) return; if (tall.current.id !== pl.frames) { tall.current = { id: pl.frames, h: 0 }; el.style.minHeight = '' } if (el.offsetHeight > tall.current.h) { tall.current.h = el.offsetHeight; el.style.minHeight = `${el.offsetHeight}px` } })
-  const move = (d: number) => { pl.play(false); pl.set(Math.max(0, Math.min(pl.frames.length - 1, pl.i + d))) }
-  const run = useRef(0), was = useRef(pl.frames); if (was.current !== pl.frames) { was.current = pl.frames; run.current++ }
-  const [want, given] = pl.input ? [JSON.stringify([...pl.input].sort((a, b) => a - b)), `nums = ${JSON.stringify(pl.input)}`] : [q.ex[1], q.ex[0]]
-  return <div className={`stage ${last ? 'done' : ''}`}>
-    <div className="given"><span>{pl.input ? 'Your numbers' : 'Example'}: {given}</span>{last && <b className="answer">Answer: {want}</b>}</div>
-    <div className="scene" ref={scene} key={run.current}>{f.p.map((p, i) => <View key={`${p.k}${i}`} p={p} id={`${q.id}-${run.current}-${i}`} t={pl.tracks[pl.i][i]} />)}{last && <Confetti />}</div>
-    <p className="stepNow"><b>{f.s}</b><span key={f.s}>{q.steps[f.s - 1]}</span></p>
-    <p className="note" aria-live={pl.playing ? 'off' : 'polite'}><span key={pl.i}>{f.note}</span></p>
+/** The position slider and the buttons under every animation. */
+export function Controls({ pl }: { pl: Playback<unknown> }) {
+  const last = pl.i === pl.frames.length - 1, move = (d: number) => { pl.play(false); pl.set(Math.max(0, Math.min(pl.frames.length - 1, pl.i + d))) }
+  return <>
     <div className="track"><input type="range" aria-label="Animation position" min={0} max={pl.frames.length - 1} value={pl.i} onChange={e => { pl.play(false); pl.set(+e.target.value) }} style={{ '--f': `${100 * pl.i / (pl.frames.length - 1)}%` } as React.CSSProperties} /></div>
     <div className="controls">
       <button onClick={() => move(-1)} disabled={pl.i === 0}><Ico d="M15 5l-7 7 7 7" />Previous</button>
@@ -209,5 +207,21 @@ export function Stage({ q, pl }: { q: Problem; pl: Player }) {
       <button onClick={() => { pl.play(false); pl.set(0) }}>Reset</button>
       <label>Speed<select value={pl.speed} onChange={e => pl.setSpeed(+e.target.value)}>{[.5, 1, 1.5, 2, 3].map(s => <option key={s} value={s}>{s}×</option>)}</select></label>
     </div>
+  </>
+}
+
+export function Stage({ q, pl }: { q: Problem; pl: Player }) {
+  const f = pl.frames[pl.i], last = pl.i === pl.frames.length - 1
+  // keep the tallest height seen, so the buttons do not jump between frames
+  const scene = useRef<HTMLDivElement>(null), tall = useRef<{ id: Frame[] | null; h: number }>({ id: null, h: 0 })
+  useLayoutEffect(() => { const el = scene.current; if (!el) return; if (tall.current.id !== pl.frames) { tall.current = { id: pl.frames, h: 0 }; el.style.minHeight = '' } if (el.offsetHeight > tall.current.h) { tall.current.h = el.offsetHeight; el.style.minHeight = `${el.offsetHeight}px` } })
+  const run = useRef(0), was = useRef(pl.frames); if (was.current !== pl.frames) { was.current = pl.frames; run.current++ }
+  const [want, given] = pl.input ? [JSON.stringify([...pl.input].sort((a, b) => a - b)), `nums = ${JSON.stringify(pl.input)}`] : [q.ex[1], q.ex[0]]
+  return <div className={`stage ${last ? 'done' : ''}`}>
+    <div className="given"><span>{pl.input ? 'Your numbers' : 'Example'}: {given}</span>{last && <b className="answer">Answer: {want}</b>}</div>
+    <div className="scene" ref={scene} key={run.current}>{f.p.map((p, i) => <View key={`${p.k}${i}`} p={p} id={`${q.id}-${run.current}-${i}`} t={pl.tracks[pl.i][i]} />)}{last && <Confetti />}</div>
+    <p className="stepNow"><b>{f.s}</b><span key={f.s}>{q.steps[f.s - 1]}</span></p>
+    <p className="note" aria-live={pl.playing ? 'off' : 'polite'}><span key={pl.i}>{f.note}</span></p>
+    <Controls pl={pl} />
   </div>
 }
