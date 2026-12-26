@@ -5,6 +5,7 @@ import { statusOf, summary, useProgress } from '../lib/store'
 import { go, tone } from '../lib/ui'
 import { Diff, Ring } from '../components/bits'
 import { LearnBand } from '../learn/pages'
+import { MlBand } from '../ml/pages'
 import { SortBand } from '../sort/pages'
 import { SqlBand } from '../sql/pages'
 
@@ -86,6 +87,7 @@ export default function Home() {
     <SortBand />
     <SqlBand />
     <LearnBand />
+    <MlBand />
 
     <section className="band"><div className="wrap"><h2>How a question sticks</h2><ol className="cycle">{cycle.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}</ol></div></section>
   </>

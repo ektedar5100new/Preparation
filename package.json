@@ -12,7 +12,8 @@
     "check:cpp": "node scripts/check-cpp.mjs",
     "check:sql": "node scripts/check-sql.mjs",
     "check:scenes": "node scripts/check-scenes.mjs",
-    "check:animations": "node scripts/check-viz.mjs"
+    "check:animations": "node scripts/check-viz.mjs",
+    "check:ml": "node scripts/check-ml.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^13.1.0",

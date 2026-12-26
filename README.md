@@ -1,6 +1,6 @@
 # Interview Hacks
 
-75 questions, 75 C++17 solutions, 21 sorting algorithms, SQL, system design, operating systems, one visual memory system. Created by Ektedar Ahmad.
+75 questions, 75 C++17 solutions, 21 sorting algorithms, SQL, system design, operating systems, 29 machine learning pictures, one visual memory system. Created by Ektedar Ahmad.
 
 React, TypeScript, Vite, Tailwind CSS, Framer Motion, React Flow, SVG, Firebase (optional).
 
@@ -44,6 +44,10 @@ Guests keep their progress in the browser. After sign-in, both copies are merged
 | `src/learn/sd-basics.ts`, `sd-cases.ts` | System design: 13 basics and 10 case studies |
 | `src/learn/os.ts` | 18 operating systems questions. Scheduling, page replacement, disk and Banker’s animations run the real algorithm |
 | `src/learn/scene.ts`, `Stage.tsx` | The animated stage: characters, boxes, wires, and messages that travel |
+| `src/ml/index.ts` | Machine learning, deep learning and language: the 29 topics and their texts |
+| `src/ml/views.tsx` | Which picture belongs to which topic. The pictures are in `learn`, `classify`, `groups`, `deep` and `language` next to it |
+| `src/ml/math.ts`, `text.ts`, `cnn.ts` | The real algorithms behind the pictures, without any drawing |
+| `src/ml/digits.ts` | What the digit reader has learned. Made by `node scripts/train-cnn.mjs` in about 30 seconds |
 | `src/lib/cpp.ts` | Compiles and runs C++ in the browser |
 | `src/lib/store.ts` | Spaced repetition: 1, 3, 7, 14 and 30 days |
 
@@ -56,6 +60,7 @@ npm run check:cpp          # compiles all 75 solutions and the 21 sorts with g++
 npm run check:sql          # runs every SQL answer on SQLite; add `-- mysql -uroot -p...` to run them on MySQL 8 too
 npm run check:scenes       # system design and OS: the sums are right, every step is shown, no words overlap or leave the picture
 npm run check:animations   # every animation must end on the answer stated in its question, and every sort must survive random input
+npm run check:ml           # machine learning: every topic has its texts and picture, and the maths is right
 ```
 
 The app also refuses to start unless there are exactly 75 unique questions.
